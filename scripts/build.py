@@ -10,6 +10,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from public_pages import publish_pages
+from mine_costs import publish as publish_costs
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -66,6 +67,8 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         publish_pages(stage, page, tool, sites)
+        costs = json.loads((source_data / "mine-costs.json").read_text())
+        publish_costs(stage, tool, costs)
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

@@ -60,6 +60,34 @@ def main():
                 page.goto(url + 'halifax.html')
                 page.wait_for_function("document.querySelector('#province').value === 'Nova Scotia' && document.querySelector('#q').value === 'Halifax' && document.querySelector('#results .result') !== null")
                 assert page.locator('link[rel="canonical"]').get_attribute('href') == 'https://coolcode.ca/contaminatedplaces/halifax.html'
+                page.set_viewport_size({'width':320,'height':850})
+                page.get_by_role('link',name='What does mine cleanup cost?').click()
+                page.wait_for_selector('#chart button')
+                assert page.locator('link[rel="canonical"]').get_attribute('href').endswith('/contaminatedplaces/mine-cleanup-costs.html')
+                page.select_option('#year',label='2022–23')
+                page.locator('#chart [aria-pressed=true]').press('ArrowRight')
+                assert page.inner_text('#when')=='2023–24'
+                annual=page.inner_text('#comparison')
+                page.click('#cumulative')
+                assert page.inner_text('#comparison')!=annual
+                shared=page.locator('#share').get_attribute('href')
+                page.goto(shared)
+                page.reload()
+                assert page.locator('#cumulative').get_attribute('aria-pressed')=='true'
+                assert page.inner_text('#when')=='2023–24'
+                with page.expect_download() as csv_file: page.locator('[download]').click()
+                assert csv_file.value.suggested_filename=='mine-spending.csv'
+                page.locator('summary').click()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.screenshot(path=str(screenshots/'mine-mobile.png'),full_page=True)
+                page.set_viewport_size({'width':1200,'height':900})
+                page.click('#annual')
+                page.locator('#chart button').last.click()
+                page.screenshot(path=str(screenshots/'mine-costs.png'),full_page=True)
+                page.get_by_role('link',name='Open Faro on the site map').click()
+                page.wait_for_selector('#details a[href="./mine-cleanup-costs.html"]')
+                assert 'FARO MINE' in page.inner_text('#detail-title')
+                assert not errors, errors
                 browser.close()
         finally: server.shutdown();server.server_close()
 if __name__=='__main__':main()

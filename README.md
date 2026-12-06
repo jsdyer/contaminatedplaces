@@ -5,7 +5,7 @@
 A searchable map of the complete **Federal Contaminated Sites Inventory**: find a place, inspect reported contaminants and cleanup status, then follow its official record. The browser app needs no account, installation or API key.
 
 <!-- coolcode:guide -->
-Search Halifax or choose British Columbia, then narrow the results by contaminant, inventory status, management strategy or completed cleanup step. Select a site for its custodian, record date and reported contaminant/media pairs. Download every matching result as CSV, or copy a link to the current search and selected site. Nearby search accepts coordinates or optional browser location permission. Closed records remain searchable; a listing alone is not evidence of present-day danger.
+Search Halifax or choose British Columbia, then narrow the results by contaminant, inventory status, management strategy or completed cleanup step. Select a site for its custodian, record date and reported contaminant/media pairs. Download every matching result as CSV, or copy a link to the current search and selected site. Nearby search accepts coordinates or optional browser location permission. Closed records remain searchable. A listing alone cannot establish present-day danger. Compare annual and running spending at Giant Mine and Faro Mine, then inspect the earlier security amounts, remaining liabilities and two construction management contracts.
 <!-- /coolcode:guide -->
 
 ## What is included
@@ -20,6 +20,14 @@ The complete federal export is retained, including records without coordinates a
 - BC and Nova Scotia records link directly to [Toxic Ground](https://coolcode.ca/toxic-ground/) for their year-by-year spending and investigation history. Contaminated Places concentrates on nationwide current discovery; Toxic Ground provides deeper regional history.
 
 **Read status, classification and cleanup step separately.** Closed can mean no contamination was found or work was completed. Suspected means further assessment is needed. An active record can be in assessment, remediation, risk management or monitoring. The latest completed step is taken from the latest fiscal year, not from the highest step ever reported. Conflicting steps in the same latest year are preserved. None of these labels is a safety certificate.
+
+## What does mine cleanup cost?
+
+[Compare Giant and Faro](https://coolcode.ca/contaminatedplaces/mine-cleanup-costs.html). The existing weekly ZIP import also saves `data/mine-costs.json` with the UTC check and ZIP hash for that extract. It follows C1048001 and C2503001 by identifier, mine name and province. The build writes a static comparison, accessible annual table and `mine-spending.csv`. The interactive year and annual or running measure travel in the link.
+
+Each fiscal row uses the four `Total*Expenditure` fields for assessment, remediation, care and maintenance, and monitoring. Preserve exact cents and omit the separately attributed FCSAP contributions to avoid duplication. Totals span the published years, in reported dollars. Missing entries stay unknown. A repeated year at either site, missing amount, negative adjustment, changed identity or lost year requires review before replacement. Do not infer liabilities from spending. The inventory may revise historical figures after the audit.
+
+The security comparison, 2022–23 discounted liabilities and Parsons contract examples are dated historical observations reviewed separately on December 6, 2026. See the linked 2024 audit, disclosure EW70241166 and CanadaBuys EZ113-210574/001/FAR. To revise these examples, recheck the official sources and dates in `web/mine-cleanup-costs.html`, update amounts, ratios, security bar widths and review date together, then run the normal offline tests and publish. Keep contract amendments within the disclosed totals. Do not add contracts to annual spending. The annual series follows the regular refresh automatically.
 
 ## Data and dates
 

@@ -17,6 +17,7 @@ class BuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "web", self.root / "web")
         shutil.copyfile(ROOT / "tool.json", self.root / "tool.json")
         (self.root / "data").mkdir()
+        shutil.copyfile(ROOT / "data/mine-costs.json", self.root / "data/mine-costs.json")
         (self.root / "data/status.json").write_text(json.dumps({"count": 1}))
         (self.root / "data/sites.json.gz").write_bytes(gzip.compress(json.dumps({"schema_version": 1, "sites": [{"id": "TEST"}]}).encode()))
 
@@ -40,7 +41,7 @@ class BuildTests(unittest.TestCase):
     def test_every_public_page_loads_the_shared_counter_once(self):
         build(self.root)
         pages = sorted((self.root / "dist").glob("*.html"))
-        self.assertEqual([page.name for page in pages], ["halifax.html", "index.html", "langley.html"])
+        self.assertEqual([page.name for page in pages], ["halifax.html", "index.html", "langley.html", "mine-cleanup-costs.html"])
         for page in pages:
             with self.subTest(page=page.name):
                 markup = page.read_text()

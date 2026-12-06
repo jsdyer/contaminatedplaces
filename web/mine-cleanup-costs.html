@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much does it cost to clean up Giant Mine and Faro Mine? | Contaminated Places</title>
+<meta name="description" content="Compare annual federal spending at Giant Mine and Faro Mine. See the security set aside, estimated cleanup liabilities and the value of two Parsons contracts.">
+<link rel="stylesheet" href="./mine-costs.css">
+<script type="module" src="./mine-costs.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool-id="contaminatedplaces">
+<header><a href="./">← Contaminated Places</a><a href="#sources">Sources and calculations</a></header>
+<main>
+<p class="kicker">Northern mines · Public spending · CAD</p>
+<h1>How much does it cost to clean up Giant Mine and Faro Mine?</h1>
+<p>For every $100 of the early cleanup estimate, Faro had $7 in financial security. At Giant, the security came to $1.85 per $100 of the upper estimate. See how much Canada has spent since and what it agreed to pay contractors.</p>
+<nav><a href="#spending">Yearly spending</a> · <a href="#security">What did the security cover?</a> · <a href="#contracts">Who got the contracts?</a></nav>
+<section id="spending">
+<h2>How much has Canada spent each year?</h2>
+<p>Amounts include assessment, remediation, care and maintenance, and monitoring. Each year uses the dollars reported at the time. Select a pair of bars to compare that year or switch to the running total. The inventory can revise earlier entries.</p>
+<div class="plot" hidden>
+<div class="tools">
+<div role="group" aria-label="Measure"><button id="annual" aria-pressed="true">One year</button><button id="cumulative" aria-pressed="false">Running total</button></div>
+<label>Fiscal year <select id="year"></select></label>
+</div>
+<div class="legend"><span>Giant Mine</span><span>Faro Mine</span><small id="ceiling"></small></div>
+<div id="chart" role="group" aria-label="Select a fiscal year to compare both mines"></div>
+<div id="ticks"></div>
+<p id="comparison" aria-live="polite"></p>
+<div class="step"><button id="prev" aria-label="Previous fiscal year">←</button><strong id="when"></strong><button id="next" aria-label="Next fiscal year">→</button></div>
+</div>
+<div id="cards" class="pair">{{MINE_CARDS}}</div>
+<p><a href="./mine-spending.csv" download>Download both mines by year and activity (CSV)</a> · <a id="share" href="#spending">Link to this comparison</a></p>
+<details><summary>All annual amounts in Canadian dollars</summary>
+<table><thead><tr><th>Fiscal year</th><th>Giant</th><th>Faro</th></tr></thead><tbody>{{SPENDING_ROWS}}</tbody></table></details>
+</section>
+<section id="security">
+<h2>How much of the early estimate did the security cover?</h2>
+<p>Financial security is money or a guarantee that can help pay for cleanup if an operator leaves. The federal environment commissioner compared the amounts reported in 2002 with the remaining cleanup obligations recorded two decades later.</p>
+<p>Each strip compares security with the <strong>2002 estimate</strong>. For Giant the audit gave an upper estimate, so the percentage uses that upper figure.</p>
+<div class="pair">
+<article class="giant" id="giant">
+<h3>Giant Mine · near Yellowknife</h3>
+<strong class="amount">1.85%</strong><p>$7.4 million in security divided by the $400 million upper estimate.</p>
+<div class="coverage" aria-hidden="true"><i style="width:1.85%"></i></div>
+<p><strong>$3.9 billion</strong> in discounted remaining liability in 2022–23. The site requires long-term containment of arsenic underground.</p>
+<a href="./?q=C1048001&amp;site=C1048001#details">View Giant Mine’s inventory record</a> · <a href="#giant-contract">Contract ↓</a>
+</article>
+<article class="faro" id="faro">
+<h3>Faro Mine · Yukon</h3>
+<strong class="amount">7%</strong><p>$14 million in security divided by the $200 million estimate.</p>
+<div class="coverage" aria-hidden="true"><i style="width:7%"></i></div>
+<p><strong>$5 billion</strong> in discounted remaining liability in 2022–23. Managing contaminated water at the former lead and zinc mine requires ongoing care.</p>
+<a href="./?q=C2503001&amp;site=C2503001#details">View Faro Mine’s inventory record</a> · <a href="#faro-contract">Contract ↓</a>
+</article>
+</div>
+<p>The later liabilities put a value in 2022–23 dollars on work still expected at that point. Plans, timing and discount rates can change. The security figures describe the earlier arrangements. They cannot tell us how much Canada recovered. Adding those liabilities to spending through later years risks counting the same work twice.</p>
+<a href="https://www.canada.ca/en/auditor-general/our-work/audit-reports/parl-cesd-202404-01-e.html">2024 federal audit of northern contaminated sites · Giant and Faro case studies</a>
+</section>
+<section id="contracts">
+<h2>Who got the contracts?</h2>
+<p>Canada awarded Parsons Inc. major management work at both sites. Each example follows one multi-year contract. The published value includes amendments. It cannot establish payments to the contractor, subcontractor costs or profit.</p>
+<div class="pair">
+<article class="giant" id="giant-contract"><h3>Giant · construction management</h3><strong class="amount">$1.96 billion</strong>
+<p>The contract began in December 2017 with an original value of $49,810,077.55. The 2025–26 fourth-quarter disclosure reported a total of $1,959,064,931.86, including a $247,712,578.64 amendment in that disclosure.</p>
+<a href="https://search.open.canada.ca/contracts/record/pwgsc-tpsgc,C-2025-2026-Q4-02497">Federal contract disclosure · EW70241166</a></article>
+<article class="faro" id="faro-contract"><h3>Faro · construction, care and maintenance</h3><strong class="amount">$516.1 million</strong>
+<p>Canada awarded this contract in January 2022. CanadaBuys lists a $114,265,677 amendment dated January 26, 2026. The contract history showed $516,061,083.41 including amendments when reviewed.</p>
+<a href="https://canadabuys.canada.ca/en/tender-opportunities/contract-history/ez113-210574/001/far-030">CanadaBuys contract history · EZ113-210574/001/FAR</a></article>
+</div>
+<p>Some of this work can appear in the inventory spending figures. Keep the contract values separate when comparing the mines.</p>
+</section>
+<section id="sources"><h2>Sources and calculations</h2>
+<p>The spending chart follows two federal site IDs, C1048001 and C2503001. The weekly inventory refresh last checked the source on <strong>{{CHECK}} UTC</strong>. A Canadian federal fiscal year runs from April through March. Running totals sum the available annual entries through the selected year. Earlier costs outside the series may exist. A reported zero means the inventory shows $0 in those fields.</p>
+<p>For each site and year we sum the four total expenditure fields. Funding attributed to the Federal Contaminated Sites Action Plan can already be included in these amounts, so we leave its separate columns out. Figures can differ from older audit snapshots. The audit and procurement examples were reviewed separately on December 6, 2026.</p>
+<p><a href="https://open.canada.ca/data/en/dataset/1d42f7b9-1549-40aa-8ac6-0e0302ff2902">Treasury Board inventory and licence</a> · <a href="https://map-carte.tbs-sct.gc.ca/fcsi-rscf/oddo/fcsi-rscf.zip">Current federal XML download (ZIP)</a> · <a href="https://github.com/jsdyer/contaminatedplaces/blob/main/data/mine-costs.json">Saved annual figures in cents</a></p>
+<small>Source ZIP SHA-256 for this edition · {{HASH}}</small></section>
+</main><footer><a href="./">Explore federal sites on the map</a> · <a href="https://coolcode.ca/">CoolCode.ca</a></footer>
+<script id="data" type="application/json">{{SPENDING}}</script>
+</body></html>

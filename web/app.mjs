@@ -25,6 +25,11 @@ function showDetails(site, focus = false) {
   selected = site.id; const panel = $('details'); panel.replaceChildren();
   const heading = element('h3', site.name); heading.id = 'detail-title'; heading.tabIndex = -1; panel.append(heading);
   const summary = element('p', `${site.municipality || 'Municipality not reported'} · ${site.province || site.country || 'Location not reported'}`); panel.append(summary);
+  if (['C1048001', 'C2503001'].includes(site.id)) {
+    const costs = element('a', 'Compare Giant and Faro spending, cleanup security and contractor values');
+    costs.href = './mine-cleanup-costs.html';
+    panel.append(costs);
+  }
   const list = element('dl');
   const facts = [
     ['Federal site ID', site.id], ['Inventory status', site.status], ['Classification', site.classification || 'Not reported'],
@@ -143,8 +148,9 @@ async function init() {
     fetch('./basemap.json').then(r => {if (!r.ok) throw new Error('outline fetch'); return r.json();}).then(data => L.geoJSON(data, {style: {color: '#9aafb7', weight: .7, fillColor: '#f7fafb', fillOpacity: .8}, interactive: false}).addTo(map).bringToBack()).catch(() => {$('map-status').textContent += ' Local outlines could not load; site points and results remain available.';});
   } else $('map').replaceChildren(element('p', 'The map could not load. Search, results, site details and downloads still work.'));
   const chosen = new URLSearchParams(location.search).get('site');
+  const openDetails = location.hash === '#details';
   render(false);
-  if (chosen) {const site = matching.find(s => s.id === chosen); if (site) showDetails(site);}
+  if (chosen) {const site = matching.find(s => s.id === chosen); if (site) showDetails(site, openDetails);}
 }
 let searchTimer;
 $('q').addEventListener('input', () => {clearTimeout(searchTimer); searchTimer = setTimeout(() => render(true), 160);});

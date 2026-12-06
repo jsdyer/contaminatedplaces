@@ -15,6 +15,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 
+from mine_costs import MINES, spending, validate_costs
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -32,7 +34,7 @@ def coordinates(lat, lon):
     return None
 
 
-def records(stream):
+def records(stream, mine_series=None):
     organizations = {}
     for _, element in ET.iterparse(stream, events=("end",)):
         if element.tag == "ReportingOrganization":
@@ -43,6 +45,11 @@ def records(stream):
             if not re.fullmatch(r"[A-Za-z0-9]{1,24}", identity):
                 raise ValueError("Unexpected or missing federal site identifier")
             years = sorted(element.findall("AnnualData"), key=lambda row: row.get("FiscalYear", ""), reverse=True)
+            if mine_series is not None and identity in MINES:
+                mine, region = MINES[identity]
+                if not text(element, "Name/EN").casefold().startswith(mine.lower()+" mine") or text(element, "Location/Province") != region:
+                    raise ValueError(f"Review changed mine identity {identity}")
+                mine_series[identity] = spending(years)
             latest_year = years[0].get("FiscalYear", "") if years else ""
             latest = [row for row in years if row.get("FiscalYear", "") == latest_year]
             # Preserve conflicts rather than silently choosing a custodian's report.
@@ -94,10 +101,13 @@ def refresh(root=ROOT):
         if len(entries) != 1 or entries[0].file_size > config["maximum_xml_bytes"]:
             raise ValueError("Expected one size-bounded XML export in ZIP")
         with archive.open(entries[0]) as stream:
-            rows = sorted(records(stream), key=lambda row: row["id"])
+            mine_series = {}
+            rows = sorted(records(stream, mine_series), key=lambda row: row["id"])
     previous_file = root / "data/status.json"
     previous_count = json.loads(previous_file.read_text()).get("count", 0) if previous_file.exists() else 0
     validate(rows, config, previous_count)
+    prior = root / "data/mine-costs.json"
+    validate_costs(mine_series, json.loads(prior.read_text())["series"] if prior.exists() else None)
     checked = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     status = {"schema_version": 1, "checked_at": checked, "retrieved": checked[:10],
               "source_modified": parsedate_to_datetime(modified).isoformat() if modified else None,
@@ -108,11 +118,14 @@ def refresh(root=ROOT):
     payload = {"schema_version": 1, "sites": rows}
     target = root / "data"
     target.mkdir(exist_ok=True)
-    # Stage both files only after the complete source validates. CI tests before commit/deploy.
+    # Stage all files only after the complete source validates. CI tests before commit/deploy.
     with tempfile.TemporaryDirectory(dir=target, prefix="refresh-") as temporary:
         stage = Path(temporary)
         (stage / "sites.json.gz").write_bytes(gzip.compress(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0))
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n")
+        costs = {"checked_at": checked, "source_sha256": status["source_sha256"], "series": mine_series}
+        (stage / "mine-costs.json").write_text(json.dumps(costs, indent=2)+"\n")
+        (stage / "mine-costs.json").replace(target / "mine-costs.json")
         (stage / "sites.json.gz").replace(target / "sites.json.gz")
         (stage / "status.json").replace(target / "status.json")
     print(f"Validated {status['count']:,} sites, {status['mapped']:,} mapped; checked {checked}")

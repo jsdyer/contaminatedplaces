@@ -1,7 +1,7 @@
 {
   "id": "contaminatedplaces",
   "title": "Contaminated Places",
-  "description": "Find federal contaminated sites across Canada by place, contaminant, status and cleanup stage.",
+  "description": "Find federal contaminated sites by place, contaminant, status and cleanup stage. Compare spending and contracts at Giant Mine and Faro Mine.",
   "category": "places",
   "tags": [
     "contaminated sites",
@@ -11,7 +11,11 @@
     "groundwater",
     "BC",
     "Nova Scotia",
-    "environment"
+    "environment",
+    "mine cleanup costs",
+    "Giant Mine",
+    "Faro Mine",
+    "remediation contracts"
   ],
   "icon": "map",
   "url": "/contaminatedplaces/",
@@ -20,7 +24,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "The official Federal Contaminated Sites Inventory covers Canada and some overseas federal sites, with current reported status, contaminants and cleanup steps.",
+    "detail": "The Federal Contaminated Sites Inventory reports site status and annual spending. A federal audit and procurement records provide separately dated mine security, liability and contract figures.",
     "cadence": "Weekly",
     "probes": [
       {
