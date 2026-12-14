@@ -1,4 +1,4 @@
-import {FILTER_KEYS, STEP_NAMES, prepareSites, filterSites, hasLocation, officialURL, stepLabel, distanceKm, readFilters, searchString, exportCSV} from './model.mjs';
+import {historyRegion, historyMatch, FILTER_KEYS, STEP_NAMES, prepareSites, filterSites, hasLocation, officialURL, stepLabel, distanceKm, readFilters, searchString, exportCSV} from './model.mjs?v=history1';
 const $ = id => document.getElementById(id);
 const element = (tag, text, className) => {const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node;};
 const number = value => value.toLocaleString('en-CA');
@@ -21,6 +21,61 @@ function populate() {
   const stored = readFilters(location.search || document.body.dataset.filters || "");
   for (const key of FILTER_KEYS) $(key).value = stored[key];
 }
+// Fetch only after the visitor requests history. Keep at most one regional
+// download and its edition in this tab. No search or location in the referrer.
+let lastRegion;
+async function historyFile(file) {
+  const response = await fetch('/toxic-ground/data/' + file + '.json',
+    {referrerPolicy:'no-referrer', signal:AbortSignal.timeout(30000)});
+  if (!response.ok) throw new Error('History unavailable');
+  return response.json();
+}
+function appendHistory(panel, site) {
+  if (!site.province) return;
+  const box = element('details', null, 'history');
+  const display = element('div');
+  display.setAttribute('role','status');
+  box.append(element('summary', 'Check fiscal history in Toxic Ground'), display);
+  panel.append(box);
+  let loaded = false;
+  box.addEventListener('toggle', async () => {
+    if (!box.open || loaded) return;
+    loaded = true;
+    display.textContent = 'Checking the regional archive…';
+    try {
+      const manifest = await historyFile('status');
+      const region = historyRegion(site.province, manifest);
+      if (!box.isConnected) return;
+      if (!region) {
+        display.textContent = 'No regional history available. See the official federal record below.';
+        return;
+      }
+      const key = region + '/' + manifest.source_sha256;
+      const records = lastRegion?.key === key ? lastRegion.records : await historyFile(region);
+      if (!box.isConnected) return;
+      if (!Array.isArray(records) || records.length !== manifest.regions[region].count) throw new Error('Edition mismatch');
+      lastRegion = {key, records};
+      const match = historyMatch(site, manifest, records);
+      const dates = element('p', 'Inventory retrieved ' + status.retrieved + ' · History retrieved ' + manifest.retrieved, 'muted');
+      display.replaceChildren(dates);
+      if (!match) {
+        display.append(element('p','No exact match for this ID in the regional archive. See the official federal record below.'));
+        return;
+      }
+      const {years} = match;
+      const period = years.length > 1 ? years.length + ' fiscal years on file, from ' + years[0] + ' to ' + years.at(-1)
+        : years.length ? 'Fiscal year ' + years[0] : 'No fiscal years reported';
+      const link = element('a', 'Explore year-by-year history in Toxic Ground');
+      link.href = match.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      display.append(element('p', site.id + ' · ' + period), link, element('small','Opens a new tab. Your filters and nearby search stay here.'));
+    } catch {
+      loaded = false;
+      display.textContent = 'History could not be checked. Reopen this section to retry or use the official federal record below.';
+    }
+  });
+}
 function showDetails(site, focus = false) {
   selected = site.id; const panel = $('details'); panel.replaceChildren();
   const heading = element('h3', site.name); heading.id = 'detail-title'; heading.tabIndex = -1; panel.append(heading);
@@ -30,6 +85,7 @@ function showDetails(site, focus = false) {
     costs.href = './mine-cleanup-costs.html';
     panel.append(costs);
   }
+  appendHistory(panel, site);
   const list = element('dl');
   const facts = [
     ['Federal site ID', site.id], ['Inventory status', site.status], ['Classification', site.classification || 'Not reported'],
@@ -48,11 +104,6 @@ function showDetails(site, focus = false) {
   if (site.action_plan) panel.append(element('h4', 'Action plan'), element('p', site.action_plan));
   if (site.information) panel.append(element('h4', 'Additional information'), element('p', site.information));
   const official = element('a', 'Open the official federal record'); official.href = officialURL(site.id); const officialP = element('p'); officialP.append(official); panel.append(officialP);
-  if (['British Columbia', 'Nova Scotia'].includes(site.province)) {
-    const history = element('a', 'Explore year-by-year history in Toxic Ground');
-    history.href = `https://coolcode.ca/toxic-ground/?region=${site.province === 'British Columbia' ? 'BC' : 'NS'}&id=${encodeURIComponent(site.id)}`;
-    const historyP = element('p'); historyP.append(history); panel.append(historyP);
-  }
   if (hasLocation(site) && map) {
     const show = element('button', 'Show this site on the map'); show.type = 'button';
     show.onclick = () => {map.setView(site.geo, 13); $('map').scrollIntoView({block: 'center'});}; panel.append(show);

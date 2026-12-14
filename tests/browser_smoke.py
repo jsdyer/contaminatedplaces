@@ -27,12 +27,30 @@ def main():
                 page = browser.new_page(viewport={'width':1280,'height':1000}, accept_downloads=True)
                 errors=[]; page.on('pageerror',lambda e:errors.append(str(e)))
                 url=f'http://127.0.0.1:{server.server_port}/contaminatedplaces/'
+                groups={'ON':'Ontario','NT':'Northwest Territories','NS':'Nova Scotia'}
+                ids={'ON':'00013280','NT':'C1048001','NS':sample['id']}
+                def history(route):
+                    key=route.request.url.split('/')[-1].split('.')[0]
+                    if key=='status':
+                        route.fulfill(json={'groups':list(groups),'source_sha256':'sample','retrieved':'2026-12-08','regions':{k:{'name':v,'count':1} for k,v in groups.items()}})
+                    else:
+                        route.fulfill(json=[{'id':ids[key],'group':key,'years':[['2025-2026']]}])
+                page.route('**/toxic-ground/data/*',history)
+                for region in ['ON','NT']:
+                    page.goto(url+'?q='+ids[region]+'&site='+ids[region])
+                    page.locator('.history summary').click()
+                    link=page.locator('.history a')
+                    assert link.get_attribute('href')=='/toxic-ground/?region='+region+'&id='+ids[region]+'#detail'
+                    assert link.get_attribute('target')=='_blank' and 'noreferrer' in link.get_attribute('rel')
+                    assert '2026-12-08' in page.locator('.history').inner_text()
+                    assert page.locator('#q').input_value()==ids[region]
                 page.goto(url); page.wait_for_function("document.querySelector('#result-count').textContent.includes('matching sites')")
                 page.locator('#q').fill(sample['id'])
                 page.wait_for_function("document.querySelectorAll('#results .result').length === 1")
                 page.locator('#results .result').click()
                 assert page.locator('#detail-title').inner_text()==sample['name']
                 assert page.get_by_role('link',name='Open the official federal record').get_attribute('href').endswith(f"/{sample['id']}-eng.aspx")
+                page.locator('.history summary').click()
                 assert f"id={sample['id']}" in page.get_by_role('link',name='Explore year-by-year history in Toxic Ground').get_attribute('href')
                 assert f"site={sample['id']}" in page.url
                 with page.expect_download() as downloaded: page.locator('#download').click()

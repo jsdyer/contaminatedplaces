@@ -26,3 +26,14 @@ test('CSV exports all rows and neutralizes formula strings while retaining numer
  assert.ok(text.includes('"\'=SUM(1,1)"'));assert.ok(text.includes('"-63.57"'));assert.ok(!text.includes("'-63.57"));assert.ok(text.includes('2026-11-25T00:00:00Z'));
  assert.equal(exportCSV(sites,'date').split('\r\n').length,6);
 });
+
+import {historyMatch, historyRegion} from '../web/model.mjs';
+test('history requires an exact, unique regional registration and preserves leading zeros',()=>{
+ const manifest={groups:['QC','ON','NT'],regions:{QC:{name:'Québec'},ON:{name:'Ontario'},NT:{name:'Northwest Territories'}}};
+ assert.equal(historyRegion('Quebec',manifest),'QC');
+ assert.equal(historyRegion('',manifest),null);
+ const site={province:'Ontario',id:'00013280'};
+ const row={id:site.id,group:'ON',years:[['2025-2026'],['2023-2024'],['2025-2026']]};
+ assert.deepEqual(historyMatch(site,manifest,[row]),{href:'/toxic-ground/?region=ON&id=00013280#detail',years:['2023-2024','2025-2026']});
+ for (const rows of [[],[row,row],[{...row,id:13280}],[{...row,group:'NT'}]]) assert.equal(historyMatch(site,manifest,rows),null);
+});

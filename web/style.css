@@ -5,3 +5,9 @@
 .task-entries a:first-child { font-weight: bold; }
 .tool-name { font-size: .95rem; margin: .25rem 0; }
 h1 { overflow-wrap: anywhere; }
+.history {margin:1rem 0; padding:.85rem 1rem; background:#edf7f6; border-left:4px solid var(--accent); border-radius:6px; overflow-wrap:anywhere}
+.history summary {font-weight:700;color:#00565c;cursor:pointer}
+.history summary:focus-visible {outline:3px solid var(--accent);outline-offset:4px}
+.history[open] summary {margin-bottom:.65rem}
+.history p {margin:.4rem 0}
+.history small {display:block;margin-top:.4rem}

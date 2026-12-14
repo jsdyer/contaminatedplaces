@@ -60,3 +60,20 @@ export function exportCSV(sites, checkedAt) {
   const rows = sites.map(s => [s.id, s.name, s.municipality, s.province, s.country, s.custodian, s.status, s.classification, s.contaminants.join('; '), s.media.join('; '), s.strategies.join('; '), s.fiscal_year, stepLabel(s.steps), s.updated, s.geo?.[0], s.geo?.[1], officialURL(s.id), checkedAt]);
   return [columns, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
+
+// Use region names from the history edition. An ID is an opaque string, even
+// when it looks numeric. Never fall back to a site with a similar name.
+export function historyRegion(province, manifest) {
+  if (!province || !Array.isArray(manifest?.groups)) return null;
+  const matches = manifest.groups.filter(k => /^[A-Z]{2}$/.test(k) &&
+    textKey(manifest.regions?.[k]?.name) === textKey(province));
+  return matches.length === 1 ? matches[0] : null;
+}
+export function historyMatch(site, manifest, records) {
+  const region = historyRegion(site.province, manifest);
+  if (!region || typeof site.id !== 'string' || !site.id || !Array.isArray(records)) return null;
+  const matches = records.filter(r => r.group === region && r.id === site.id);
+  if (matches.length !== 1) return null;
+  const years = new Set((matches[0].years || []).map(row => row[0]).filter(s => /^\d{4}-\d{4}$/.test(s)));
+  return {href: '/toxic-ground/?' + new URLSearchParams({region, id:site.id}) + '#detail', years:[...years].sort()};
+}
