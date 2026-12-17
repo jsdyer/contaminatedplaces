@@ -39,6 +39,12 @@ The initial verified import on **2026-11-25 UTC** contains **24,433 records**, i
 
 Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Natural Earth outlines derive from its public-domain 1:50m admin-1 dataset. Leaflet 1.9.4 is bundled under its [BSD licence](web/vendor/LICENSE). Optional map tiles contain © OpenStreetMap contributors. Source data can contain omissions or outdated records; verify a site's current circumstances with its official custodian.
 
+## Checking a published edition
+
+The collector records separate SHA-256 digests for the downloaded ZIP and the exact uncompressed bytes of `sites.json`. The offline build verifies the site digest, source URLs, capture time and ZIP identity shared with the two mine histories. Both steps check site IDs, mine names and regions, fiscal coverage, contaminant and medium pairs, and mapped coordinates before replacing the previous output.
+
+[Published reconciliation](https://coolcode.ca/contaminatedplaces/data/reconciliation.json) gives site counts and mapped counts by region plus the number of sites for each latest fiscal year. Each breakdown includes every site once. Overseas sites appear under “Outside Canada”. A blank year means no annual row was available. Unmapped sites still count toward the inventory. Compare the sums and the two digests with [the import receipt](https://coolcode.ca/contaminatedplaces/data/status.json). To verify the site file independently, run `sha256sum dist/data/sites.json` after a build. These checks establish internal consistency. Confirming the original export requires its matching ZIP.
+
 ## Refresh, test and build
 
 Python 3.12+ and Node 24+ are used in CI. The application and build use no npm dependencies. Playwright is a browser-test dependency only.

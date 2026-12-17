@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from mine_costs import MINES, spending, validate_costs
+from reconcile import reconcile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -116,14 +117,17 @@ def refresh(root=ROOT):
               "latest_fiscal_year": max((row["fiscal_year"] for row in rows), default=""),
               "sources": [{"name": "Federal Contaminated Sites Inventory", "url": config["catalogue_url"], "download": final_url}]}
     payload = {"schema_version": 1, "sites": rows}
+    encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+    status["sites_sha256"] = hashlib.sha256(encoded).hexdigest()
+    costs = {"checked_at": checked, "source_sha256": status["source_sha256"], "series": mine_series}
+    reconcile(rows, encoded, status, costs, config)
     target = root / "data"
     target.mkdir(exist_ok=True)
     # Stage all files only after the complete source validates. CI tests before commit/deploy.
     with tempfile.TemporaryDirectory(dir=target, prefix="refresh-") as temporary:
         stage = Path(temporary)
-        (stage / "sites.json.gz").write_bytes(gzip.compress(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0))
+        (stage / "sites.json.gz").write_bytes(gzip.compress(encoded, mtime=0))
         (stage / "status.json").write_text(json.dumps(status, indent=2) + "\n")
-        costs = {"checked_at": checked, "source_sha256": status["source_sha256"], "series": mine_series}
         (stage / "mine-costs.json").write_text(json.dumps(costs, indent=2)+"\n")
         (stage / "mine-costs.json").replace(target / "mine-costs.json")
         (stage / "sites.json.gz").replace(target / "sites.json.gz")

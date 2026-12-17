@@ -11,6 +11,8 @@ from urllib.parse import urlsplit
 
 from public_pages import publish_pages
 from mine_costs import publish as publish_costs
+from reconcile import reconcile
+from refresh import validate
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -52,9 +54,14 @@ def build(root=ROOT):
         raw = gzip.decompress((source_data / "sites.json.gz").read_bytes())
         payload = json.loads(raw)
         sites = payload.get("sites", [])
-        if payload.get("schema_version") != 1 or not sites or len(sites) != status.get("count") or len({row["id"] for row in sites}) != len(sites):
-            raise ValueError("Invalid or mismatched data snapshot")
+        if type(payload.get("schema_version")) is not int or payload["schema_version"] != 1 or not isinstance(sites, list):
+            raise ValueError("Invalid data snapshot")
+        costs = json.loads((source_data / "mine-costs.json").read_text())
+        config = json.loads((root / "config/source.json").read_text())
+        validate(sites, config)
+        summary = reconcile(sites, raw, status, costs, config)
         (stage / "data").mkdir()
+        (stage / "data/reconciliation.json").write_text(json.dumps(summary, indent=2) + "\n")
         (stage / "data/sites.json").write_bytes(raw)
         shutil.copyfile(source_data / "status.json", stage / "data/status.json")
         index = stage / "index.html"
@@ -67,7 +74,6 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         publish_pages(stage, page, tool, sites)
-        costs = json.loads((source_data / "mine-costs.json").read_text())
         publish_costs(stage, tool, costs)
         (stage / ".nojekyll").touch()
         if output.exists():
