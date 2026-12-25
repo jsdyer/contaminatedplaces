@@ -76,6 +76,8 @@ def build(root=ROOT):
         publish_pages(stage, page, tool, sites)
         publish_costs(stage, tool, costs)
         (stage / ".nojekyll").touch()
+        from browser_copy import publish
+        publish(stage)
         if output.exists():
             shutil.rmtree(output)
         shutil.copytree(stage, output)

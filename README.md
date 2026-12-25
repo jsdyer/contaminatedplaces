@@ -83,3 +83,9 @@ Search and filter calculations run in the browser using the published data. Filt
 
 - [Federal Contaminated Sites in Langley, BC](https://coolcode.ca/contaminatedplaces/langley.html). Explore federal inventory records matching Langley in British Columbia. Choose a site to inspect its reported status, contaminants, cleanup stage and official record. Closed records are included.
 - [Federal Contaminated Sites in Halifax, Nova Scotia](https://coolcode.ca/contaminatedplaces/halifax.html). Explore federal inventory records matching Halifax in Nova Scotia. Filter by contaminant or cleanup stage, then select a result to open the federal custodian’s record. Federal inventory coverage differs from provincial site registries.
+
+## Browser download size
+
+The map downloads site records by column. Each contaminant stays paired with its original medium. The complete public JSON keeps its address and is the fallback when streaming decompression or the smaller copy is unavailable. No new service is needed.
+
+Run `python3 scripts/build.py` to regenerate the browser copies. The build compares gzip sizes and warns if an optimized file exceeds 1,100,000 bytes. This is a project performance target. After building, run `node tests/check-downloads.mjs` to compare every decoded field with the original and exercise fallback responses.

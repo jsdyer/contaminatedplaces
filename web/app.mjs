@@ -1,3 +1,4 @@
+import {readSnapshot} from './compact.mjs';
 import {historyRegion, historyMatch, FILTER_KEYS, STEP_NAMES, prepareSites, filterSites, hasLocation, officialURL, stepLabel, distanceKm, readFilters, searchString, exportCSV} from './model.mjs?v=history1';
 const $ = id => document.getElementById(id);
 const element = (tag, text, className) => {const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node;};
@@ -185,9 +186,9 @@ function setNearby(lat, lon) {
   $('clear-near').hidden = false; render(true);
 }
 async function init() {
-  const responses = await Promise.all([fetch('./data/status.json'), fetch('./data/sites.json')]);
-  if (responses.some(response => !response.ok)) throw new Error('Could not load the published snapshot');
-  const [edition, payload] = await Promise.all(responses.map(response => response.json()));
+  const [edition, payload] = await Promise.all([
+    readSnapshot('./data/status.json'), readSnapshot('./data/sites.json')
+  ]);
   if (payload.schema_version !== 1 || payload.sites.length !== edition.count) throw new Error('The snapshot and check metadata do not match. Reload to retry.');
   status = edition; sites = prepareSites(payload.sites); populate();
   $('edition').textContent = `${number(status.count)} federal sites · Source checked ${status.checked_at.replace('T', ' ').replace('Z', ' UTC')} · Source file modified ${status.source_modified?.slice(0, 10) || 'not supplied'} · Latest fiscal year ${status.latest_fiscal_year}. Scheduled checks: weekly.`;
