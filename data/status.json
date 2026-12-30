@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-25T04:22:53Z",
-  "retrieved": "2026-12-25",
-  "source_modified": "2026-12-24T06:01:38+00:00",
-  "source_sha256": "db3b8d5d420f3b9d5f8427ae494c69418213e85e3c0b961b2a52530aa002871f",
+  "checked_at": "2026-12-30T13:25:21Z",
+  "retrieved": "2026-12-30",
+  "source_modified": "2026-12-30T06:01:41+00:00",
+  "source_sha256": "41b3722ee65ba7c3ae356a775cb44b887076a18e9c22700372ecfb8c60bcae6a",
   "count": 24433,
   "mapped": 23509,
   "latest_fiscal_year": "2025-2026",
@@ -14,5 +14,5 @@
       "download": "https://map-carte.tbs-sct.gc.ca/fcsi-rscf/oddo/fcsi-rscf.zip"
     }
   ],
-  "sites_sha256": "f79a1755b50438d946227e1a11729885e58b105185356c3a26610bef64d88ed1"
+  "sites_sha256": "3116a14b1262e5fa309bb979b4b721a5ead7ba1c5234ae476cbc908e952fee75"
 }
